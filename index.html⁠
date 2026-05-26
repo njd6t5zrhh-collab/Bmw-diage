@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة وتطبيقات تشخيص BMW الشاملة</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b1528; margin: 0; padding: 15px; color: #f8f9fa; }
+        .container { max-width: 650px; margin: 0 auto; background: #13223f; padding: 20px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); border: 1px solid #1f3660; }
+        
+        /* تصميم الواجهة الرئيسية والأزرار العلوية */
+        .main-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        .nav-btn { padding: 10px; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; text-align: center; color: white; }
+        .btn-encyclopedia { background-color: #0066cc; border: 1px solid #0052a3; }
+        .btn-encyclopedia:hover, .btn-encyclopedia.active { background-color: #0052a3; box-shadow: 0 0 10px rgba(0,102,204,0.6); }
+        .btn-diagnostic { background-color: #e11d48; border: 1px solid #be123c; }
+        .btn-diagnostic:hover, .btn-diagnostic.active { background-color: #be123c; box-shadow: 0 0 10px rgba(225,29,72,0.6); }
+        .btn-checklist { background-color: #10b981; border: 1px solid #047857; }
+        .btn-checklist:hover, .btn-checklist.active { background-color: #047857; box-shadow: 0 0 10px rgba(16,185,129,0.6); }
+        .btn-relay-conv { background-color: #d97706; border: 1px solid #b45309; }
+        .btn-relay-conv:hover, .btn-relay-conv.active { background-color: #b45309; box-shadow: 0 0 10px rgba(217,119,6,0.6); }
+        .btn-obc-trans { background-color: #7c3aed; border: 1px solid #6d28d9; grid-column: span 2; }
+        .btn-obc-trans:hover, .btn-obc-trans.active { background-color: #6d28d9; box-shadow: 0 0 10px rgba(124,58,237,0.6); }
+        
+        /* العناوين والقوائم */
+        h1 { text-align: center; color: #4da6ff; font-size: 22px; margin-bottom: 5px; text-shadow: 0 0 10px rgba(0,102,204,0.3); }
+        .subtitle { text-align: center; color: #8a99ad; font-size: 13px; margin-bottom: 20px; }
+        label { font-weight: bold; display: block; margin-top: 15px; margin-bottom: 5px; font-size: 14px; color: #cbd5e1; }
+        select, input, textarea { width: 100%; padding: 12px; border: 1px solid #2a437e; border-radius: 8px; font-size: 15px; outline: none; background-color: #1b2e54; color: white; transition: 0.3s; }
+        select:focus, input:focus, textarea:focus { border-color: #0066cc; box-shadow: 0 0 8px rgba(0,102,204,0.5); }
+        
+        /* الأقسام المقسمة */
+        .app-section { display: none; }
+        .app-section.active-section { display: block; }
+        
+        /* كارتات عرض البيانات */
+        .car-info-badge { background: #1e293b; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: #38bdf8; text-align: center; display: none; }
+        .search-box { margin-top: 15px; display: none; }
+        .results-container { margin-top: 20px; }
+        
+        .fuse-card { background: #1b2e54; border: 1px solid #253f75; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-direction: column; }
+        .type-fuse { border-right: 5px solid #0066cc; }
+        .type-relay { border-right: 5px solid #e11d48; }
+        
+        .fuse-header { display: flex; justify-content: space-between; font-weight: bold; border-bottom: 1px solid #2a437e; padding-bottom: 5px; margin-bottom: 8px; font-size: 15px; }
+        .fuse-number { color: #4da6ff; }
+        .relay-number { color: #f43f5e; }
+        .fuse-amp { background: #004085; color: #8ec5ff; padding: 2px 10px; border-radius: 4px; font-size: 13px; }
+        .relay-tag { background: #991b1b; color: #fecdd3; padding: 2px 10px; border-radius: 4px; font-size: 13px; }
+        
+        .fuse-content-wrapper { display: flex; justify-content: space-between; align-items: flex-start; }
+        .fuse-body { font-size: 14px; line-height: 1.6; flex: 1; }
+        .en-text { color: #94a3b8; font-style: italic; font-size: 13px; margin-top: 2px; margin-bottom: 8px; }
+        
+        .fail-reason { background: #2c1a24; border: 1px dashed #ff4d4d; color: #ff9999; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
+        .fail-reason strong { color: #ff4d4d; }
+        
+        .type-image-container { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: #13223f; border-radius: 8px; border: 1px solid #2a437e; padding: 5px; margin-right: 15px; margin-top: 5px; }
+        .type-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .diag-alert { background: #1a365d; border: 1px solid #2b6cb0; padding: 12px; border-radius: 8px; color: #90cdf4; font-size: 13px; line-height: 1.5; margin-bottom: 15px; }
+
+        /* ستايلات قسم كارتات الفحص */
+        .check-item { display: flex; align-items: center; justify-content: space-between; background: #1b2e54; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #253f75; }
+        .check-item input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #10b981; margin-left: 10px; }
+        .check-info { flex: 1; font-size: 14px; }
+        .check-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-right: 5px; }
+        .badge-f { background: #004085; color: #8ec5ff; }
+        .badge-r { background: #991b1b; color: #fecdd3; }
+        .action-btn { background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; font-size: 15px; }
+        .action-btn:hover { background: #059669; }
+        .history-card { background: #1e293b; border: 1px solid #475569; padding: 15px; border-radius: 8px; margin-top: 12px; font-size: 14px; }
+        .history-header { display: flex; justify-content: space-between; color: #38bdf8; font-weight: bold; border-bottom: 1px solid #475569; padding-bottom: 5px; margin-bottom: 8px; }
+        .del-btn { background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+
+        /* ستايلات حاسبة تحويل الكتفات */
+        .relay-visual-box { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .relay-diagram { background: #1b2e54; border: 1px solid #d97706; padding: 15px; border-radius: 8px; text-align: center; }
+        .relay-title { font-size: 14px; font-weight: bold; color: #fbbf24; margin-bottom: 10px; border-bottom: 1px solid #2a437e; padding-bottom: 5px; }
+        .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 120px; margin: 0 auto; direction: ltr; }
+        .pin-slot { background: #2a437e; color: white; padding: 8px 0; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #3b82f6; text-align: center; }
+        .pin-empty { visibility: hidden; }
+        .mapping-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        .mapping-table th, .mapping-table td { border: 1px solid #2a437e; padding: 8px; text-align: center; }
+        .mapping-table th { background-color: #1b2e54; color: #fbbf24; }
+        .mapping-table td { background-color: #13223f; }
+        .pin-match { color: #10b981; font-weight: bold; }
+
+        /* ستايلات قسم ترجمة الـ OBC */
+        .obc-card { background: #23153c; border: 1px solid #6d28d9; padding: 15px; border-radius: 10px; margin-top: 15px; display: none; }
+        .obc-title { color: #a78bfa; font-size: 18px; font-weight: bold; text-shadow: 0 0 8px rgba(124,58,237,0.4); margin-bottom: 5px; text-align: center; font-family: monospace, sans-serif; letter-spacing: 1px; }
+        .obc-meta { display: flex; justify-content: space-between; font-size: 12px; color: #c084fc; margin-bottom: 12px; border-bottom: 1px solid #4c1d95; padding-bottom: 5px; }
+        .obc-desc { font-size: 14px; line-height: 1.6; background: #180f29; padding: 12px; border-radius: 8px; border-right: 4px solid #7c3aed; }
+        .obc-target { background: #2c1a4d; border: 1px dashed #a78bfa; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مساعد صيانة وضفيرة BMW الذكي 🛠️</h1>
+    <div class="subtitle">الموسوعة الشاملة، التشخيص، الفحص الذكي وترجمات OBC</div>
+    
+    <div class="main-nav">
+        <button class="nav-btn btn-encyclopedia active" id="btnEncy" onclick="switchTab('encyclopedia')">📘 الموسوعة والبحث</button>
+        <button class="nav-btn btn-diagnostic" id="btnDiag" onclick="switchTab('diagnostic')">⚡ شنو مشكلتك؟</button>
+        <button class="nav-btn btn-checklist" id="btnCheck" onclick="switchTab('checklist')">✅ كارتات الفحص والسجل</button>
+        <button class="nav-btn btn-relay-conv" id="btnRelay" onclick="switchTab('relay')">🔌 تحويل الكتفات المقارن</button>
+        <button class="nav-btn btn-obc-trans" id="btnObc" onclick="switchTab('obc')">📟 مترجم ومشخص رسائل أعطال الدشابول (OBC)</button>
+    </div>
+
+    <div id="encyclopediaSection" class="app-section active-section">
+        <label for="modelSelect">اختر جيل وموديل السيارة المنفصل:</label>
+        <select id="modelSelect" onchange="updateBoxes()">
+            <option value="">-- اختر الموديل --</option>
+            <option value="E30">BMW E30 (الطابوقة)</option>
+            <option value="E32">BMW E32 (السابعة الكلاسيكية)</option>
+            <option value="E34">BMW E34 (القرش / أبو حواجب)</option>
+            <option value="E36">BMW E36 (جكليتة / زقّة)</option>
+        </select>
+
+        <div class="car-info-badge" id="carInfo"></div>
+
+        <label for="boxSelect" style="display:none;" id="boxLabel">اختر مكان علبة الصيانة:</label>
+        <select id="boxSelect" style="display:none;" onchange="loadFuses()">
+            <option value="">-- اختر الععلبة --</option>
+        </select>
+
+        <div class="search-box" id="searchWrapper">
+            <label for="searchInput">البحث السريع الذكي (رقم، اسم، عطل، فيت بامب، لايت...):</label>
+            <input type="text" id="searchInput" placeholder="اكتب للبحث الفوري..." oninput="filterFuses()">
+        </div>
+
+        <div class="results-container" id="results"></div>
+    </div>
+
+    <div id="diagnosticSection" class="app-section">
+        <div class="diag-alert">
+            💡 <strong>طريقة الاستخدام:</strong> اختر جيل السيارة أولاً، ثم حدد العطل الكهربائي الذي تشتكي منه السيارة، وسيقوم النظام فوراً بفرز وعزل الفيوزات والكتفات المسؤولة عن هذا العطل مع أسبابها الشائعة!
+        </div>
+
+        <label for="diagModelSelect">اختر موديل السيارة للتصنيف:</label>
+        <select id="diagModelSelect" onchange="resetDiagTroubles()">
+            <option value="">-- اختر الموديل --</option>
+            <option value="E30">BMW E30</option>
+            <option value="E32">BMW E32</option>
+            <option value="E34">BMW E34</option>
+            <option value="E36">BMW E36</option>
+        </select>
+
+        <label for="diagTroubleSelect">ما هي المشكلة أو العطل الحالي بالسيارة؟</label>
+        <select id="diagTroubleSelect" onchange="runDiagnostic()">
+            <option value="">-- اختر العطل من القائمة --</option>
+            <option value="fuel_pump">السيارة تدور سلف بس ما تشتغل (الفيت بامب / قطع وقود)</option>
+            <option value="starter">السيارة مقطوعة سلف تماماً (السلف ما ينقر)</option>
+            <option value="dme">المحرك يطفي فجأة أثناء السير وما يشتغل إلا بعد ما يبرد (كتف العقل)</option>
+            <option value="low_beam">اللايت الناصي طافي وما يشتغل نهائياً</option>
+            <option value="high_beam">اللايت العالي طافي أو (لطش ومستمر بالاشتعال)</option>
+            <option value="fan_low">مروحة التبريد الإضافية الأمامية ما تشتغل بالسرعة الأولى</option>
+            <option value="fan_high">السيارة تحمى فجأة والمروحة الإضافية ما تقلب سرعة عالية</option>
+            <option value="ac_clutch">الكمبريسر ما يلقط والتبريد يطلع هوا حار</option>
+            <option value="power_windows">جامات الأبواب الأربعة قفلت وما تقبل تنزل أو تصعد</option>
+            <option value="sunroof">فتحة السقف (البرج) علقت وما تتحرك</option>
+            <option value="central_lock">قفل الأبواب المركزي (السنترلوك) تعطل أو قفل تماماً</option>
+            <option value="cluster">إنارة الدشابول والعدادات طافية وما تقرأ شي</option>
+            <option value="turn_signals">الإشارات الجانبية (الفلاشر والرمش) لطشت أو طفت كلياً</option>
+            <option value="horn">الهورن (الزامور) طافي أو لطش وما يسكت</option>
+            <option value="lighter">الجداحة (مخرج الولاعة) طافية وما تشحن موبايل</option>
+        </select>
+
+        <div class="results-container" id="diagResults"></div>
+    </div>
+
+    <div id="checklistSection" class="app-section">
+        <div class="diag-alert" style="background:#064e3b; border-color:#047857; color:#a7f3d0;">
+            📝 <strong>أداة كارت الفحص الذكي:</strong> حدد الجيل والعلبة، لتظهر لك قائمة فحص تفاعلية وسريعة لتأشير العناصر التالفة وسليمة بالورشة، مع إمكانية كتابة اسم الزبون وحفظ التقرير بذاكرة الهاتف!
+        </div>
+
+        <label for="checkModelSelect">اختر جيل السيارة للفحص:</label>
+        <select id="checkModelSelect" onchange="populateChecklistBoxes()">
+            <option value="">-- اختر الموديل --</option>
+            <option value="E30">BMW E30</option>
+            <option value="E32">BMW E32</option>
+            <option value="E34">BMW E34</option>
+            <option value="E36">BMW E36</option>
+        </select>
+
+        <label for="checkBoxSelect">اختر الععلبة المراد فحصها:</label>
+        <select id="checkBoxSelect" onchange="generateChecklistItems()">
+            <option value="">-- اختر العلبة أولاً --</option>
+        </select>
+
+        <div id="checklistRenderZone" style="margin-top:15px;"></div>
+
+        <div id="saveReportZone" style="display:none; margin-top:20px; border-top:1px dashed #2a437e; padding-top:15px;">
+            <label for="clientName">اسم صاحب السيارة أو رقم اللوحة (للتسجيل):</label>
+            <input type="text" id="clientName" placeholder="مثال: أبو فهد - BMW E34 سوداء">
+            
+            <label for="clientNotes">ملاحظات الفحص الإضافية مالتك:</label>
+            <textarea id="clientNotes" rows="2" placeholder="مثال: تم تبديل فيوز الفيت بامب وكان ضارب بسبب شورت بضفيرة الصالنصة..."></textarea>
+            
+            <button class="action-btn" onclick="saveChecklistReport()">💾 حفظ التقرير الحالي بالسجل</button>
+        </div>
+
+        <h3 style="color:#10b981; font-size:15px; margin-top:30px; border-bottom:1px dashed #047857; padding-bottom:5px;">📋 سجل تاريخ السيارات المفحوصة بالورشة:</h3>
+        <div id="historyLogsZone"></div>
+    </div>
+
+    <div id="relaySection" class="app-section">
+        <div class="diag-alert" style="background:#78350f; border-color:#b45309; color:#fef3c7;">
+            ⚡ <strong>أداة ترهيم وتحويل الكتفات:</strong> اختر نوع كتف الـ BMW البلادي المراد تبديله أو فحص قاعدته، وسيقوم التطبيق برسم وتوضيح أرقام البنات ومطابقتها مع الكتف التجاري العادي (5 أرجل) المتوفر بالسوق لتسهيل التوصيل!
+        </div>
+
+        <label for="relayTypeSelect">اختر نوع كتف الـ BMW المراد تحويله أو ترهيمه:</label>
+        <select id="relayTypeSelect" onchange="calculateRelayMapping()">
+            <option value="">-- اختر نوع الكتف البلادي --</option>
+            <option value="dme_white">كتف العقل الرئيسي الأبيض (4 أو 5 أرجل بلادي)</option>
+            <option value="fuel_orange">كتف الفيت بامب / الهورن البرتقالي أو الأزرق (4 أرجل)</option>
+            <option value="fan_high">كتف السرعة العالية للمروحة (الكتف المزدوج الخارجي)</option>
+        </select>
+
+        <div id="relayCalculatorOutput" style="display:none;">
+            <div class="relay-visual-box">
+                <div class="relay-diagram">
+                    <div class="relay-title">قاعدة كتف BMW البلادي</div>
+                    <div class="pin-grid" id="bmwPinLayout"></div>
+                </div>
+                <div class="relay-diagram" style="border-color:#10b981;">
+                    <div class="relay-title" style="color:#34d399;">الكتف التجاري العادي بالسوق</div>
+                    <div class="pin-grid" id="marketPinLayout"></div>
+                </div>
+            </div>
+
+            <h4 style="color:#fbbf24; margin-top:20px; font-size:14px; margin-bottom:5px;">📊 جدول مطابقة الوايرات والأرجل بالترتيب:</h4>
+            <table class="mapping-table">
+                <thead>
+                    <tr>
+                        <th>وظيفة الواير بالظفيرة</th>
+                        <th>رقم رجل BMW البلادي</th>
+                        <th>الرجل المطابقة بالتجاري</th>
+                    </tr>
+                </thead>
+                <tbody id="relayMappingTableBody"></tbody>
+            </table>
+            
+            <div class="diag-alert" id="relayDiagTip" style="margin-top:15px; background:#1e293b; border-color:#475569; color:#cbd5e1;"></div>
+        </div>
+    </div>
+
+    <div id="obcSection" class="app-section">
+        <div class="diag-alert" style="background:#4c1d95; border-color:#6d28d9; color:#ddd6fe;">
+            📟 <strong>فك شفرة رسائل الكومبيوتر:</strong> لما تطلع لك كتابة باللغة الإنكليزية أو الألمانية على شاشة الدشابول الصغيرة، اختر الكلمة من القائمة فوراً لمعرفة ترجمتها الفنية بالعراقي، ومكان الفيوز أو الحساس المسبب للمشكلة!
+        </div>
+
+        <label for="obcMsgSelect">اختر رسالة الخطأ الظاهرة بدشابول السيارة:</label>
+        <select id="obcMsgSelect" onchange="translateObcMessage()">
+            <option value="">-- اختر العبارة المكتوبة بالـ BMW --</option>
+            <option value="coolant_level">COOLANT LEVEL / KÜHLWASSERSTAND</option>
+            <option value="low_beam_msg">LOW BEAM / ABBLENDLICHT</option>
+            <option value="brake_linings">BRAKE LININGS / BREMSBELÄGE</option>
+            <option value="oil_press">OIL PRESSURE / ÖLDRUCK MOTOR</option>
+            <option value="trans_prog">TRANS PROGRAM / GETRIEBEPROGRAMM</option>
+            <option value="check_control">CHECK CONTROL / SEE OWNER'S MANUAL</option>
+            <option value="tail_light">TAIL LIGHT / RÜCKLICHT</option>
+            <option value="washer_fluid">WASHER FLUID LOW / WASCHWASSERSTAND</option>
+            <option value="brake_light_msg">BRAKE LIGHT / BREMSLICHT</option>
+            <option value="owner_manual">BETRIEBSANLEITUNG</option>
+        </select>
+
+        <div class="obc-card" id="obcCardOutput">
+            <div class="obc-title" id="obcTitle"></div>
+            <div class="obc-meta">
+                <span id="obcLang">الترجمة: إنكليزي / ألماني</span>
+                <span style="color:#fbbf24;">الأهمية: فحص فوري ⚠️</span>
+            </div>
+            <div class="obc-desc" id="obcDesc"></div>
+            <div class="obc-target" id="obcTarget"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// إيقونات عرض النوع
+const typeImages = {
+    "fuse": "https://cdn-icons-png.flaticon.com/512/4854/4854199.png",
+    "relay": "https://cdn-icons-png.flaticon.com/512/3011/3011370.png"
+};
+
+// معلومات السيارات
+const carDetails = {
+    "E30": "🚗 جيل E30 (الطابوقة) - العلبة الرئيسية تحت البونيد يسار تضم الفيوزات (1-30) ومجموعة ريلايات تشغيل المروحة واللايتات والمحرك.",
+    "E32": "🚗 جيل E32 (السابعة) - العلبة الأمامية تضم الفيوزات والريلايات الأساسية للأنظمة والمحرك، والعلبة الخلفية مخصصة للراحة والسنترلوك.",
+    "E34": "🚗 جيل E34 (القرش) - العلبة الأمامية تضم الفيوزات (1-29) والكتفات (K1-K10)، والعلبة الخلفية تضم الفيوزات (30-47) وريلايات الراحة والجام.",
+    "E36": "🚗 جيل E36 (الجكليتة) - العلبة الموحدة تحت البونيد تضم الفيوزات (1-46) والكتفات (R1-R10) كاملة."
+};
+
+// قاعدة بيانات الفيوزات والكتفات الكبيرة والثابتة
+const bmwDatabase = {
+    "E30": {
+        "علبة المحرك الرئيسية (كاملة 100%)": [
+            {"item": "Fuse 1", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Left)", "ar": "اللايت العالي الأيسر", "reason": "شورت بقاعدة الفانوس أو دخول رطوبة عند غسل السيارة."},
+            {"item": "Fuse 2", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Right)", "ar": "اللايت العالي الأيمن", "reason": "ملامسة أسلاك الفانوس العارية لشاصي السيارة الداخلي."},
+            {"item": "Fuse 3", "amp": "15A", "type": "fuse", "en": "Auxiliary Fan (Low Speed)", "ar": "مروحة التبريد الإضافية (السرعة الأولى)", "reason": "تلف مقاومة المروحة السطحية أو تصلب البوش والمحور الداخلي للماطور."},
+            {"item": "Fuse 4", "amp": "15A", "type": "fuse", "en": "Turn Signals", "ar": "الإشارات الجانبية (الفلاشر)", "reason": "عطل جوزة الرباعي الداخلي أو تماس بأسلاك رمش الإشارة الأمامي."},
+            {"item": "Fuse 5", "amp": "30A", "type": "fuse", "en": "Windshield Wipers & Washer", "ar": "الماسحات وماطور مي الماسحات", "reason": "تشغيل الماسحات والجام جاف أو مجمد، مما يسبب حمل حاد على الماطور."},
+            {"item": "Fuse 6", "amp": "7.5A", "type": "fuse", "en": "Stoplights / Cruise Control", "ar": "أضواء البريك ومثبت السرعة", "reason": "شورت أو ذوبان بقواعد البكلايت الخلفي أو تلف جوزة البريك فوق الدواسة."},
+            {"item": "Fuse 7", "amp": "15A", "type": "fuse", "en": "Horn", "ar": "الهورن (الزامور)", "reason": "دخول مياه داخل بوق الهورن الأمامي يسبب قصر بالدائرة (شورت)."},
+            {"item": "Fuse 8", "amp": "30A", "type": "fuse", "en": "Rear Window Defogger", "ar": "هيتر تدفئة الجامة الخلفية", "reason": "تلف خطوط الكربون المطبوعة على الزجاج الخلفي أو تماس أسلاكها."},
+            {"item": "Fuse 9", "amp": "7.5A", "type": "fuse", "en": "Carburetor / Engine Modules", "ar": "النافث الكهربائي / عقل المحرك القديم", "reason": "ماس كهربائي في ظفيرة التغذية بجانب المحرك."},
+            {"item": "Fuse 10", "amp": "7.5A", "type": "fuse", "en": "Instrument Cluster / Back-up Lights", "ar": "إنارة الدشابول وبكلايت الرجوع للخلف", "reason": "تلف وايرات جوزة بكلايت الكير الموجودة أسفل السيارة."},
+            {"item": "Fuse 11", "amp": "15A", "type": "fuse", "en": "Fuel Pump", "ar": "مضخة الوقود (الفيت بامب)", "reason": "انسداد فلتر البنزين أو تآكل فحمات ماطور الفيت بامب يرفع سحب الأمبير."},
+            {"item": "Fuse 12", "amp": "7.5A", "type": "fuse", "en": "Radio / Interior Lights", "ar": "المسجل وإنارة الغرفة الداخلية", "reason": "تركيب مسجل تجاري بطرق ربط عشوائية وتوصيل أسلاك مكشوفة."},
+            {"item": "Fuse 13", "amp": "7.5A", "type": "fuse", "en": "Low Beam Headlight (Left)", "ar": "اللايت الناصي الأيسر", "reason": "استخدام قلوبات تجارية ذات واتية عالية جداً تذيب القاعدة النحاسية."},
+            {"item": "Fuse 14", "amp": "7.5A", "type": "fuse", "en": "Low Beam Headlight (Right)", "ar": "اللايت الناصي الأيمن", "reason": "رطوبة وتآكل في عوازل الضفيرة المارة بقرب الراديتر."},
+            {"item": "Fuse 15", "amp": "7.5A", "type": "fuse", "en": "ABS / Check Control", "ar": "منظومة البريك مانع الانغلاق لوحة الفحص", "reason": "شورت داخلي في ماجول الـ ABS التالف."},
+            {"item": "Fuse 16", "amp": "15A", "type": "fuse", "en": "Heated Seats", "ar": "هيترات تدفئة الكراسي", "reason": "قطع داخلي بسلك التدفئة المرن بسبب الضغط القوي على الكشن."},
+            {"item": "Fuse 17", "amp": "30A", "type": "fuse", "en": "Sunroof / Power Windows", "ar": "فتحة السقف وجام الأبواب الكهربائي", "reason": "جفاف شحم مسارات الجام أو فتحة السقف يزيد الجهد الميكانيكي على الماطور."},
+            {"item": "Fuse 18", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (High Speed)", "ar": "مروحة التبريد الإضافية (السرعة العالية الثانية)", "reason": "ارتفاع حاد بضغط غاز التبريد أو قفل رولمانات المروحة الأمامية."},
+            {"item": "Fuse 19", "amp": "7.5A", "type": "fuse", "en": "Interior Mirror / Power Mirrors", "ar": "تحكم المرايا الجانبية الكهربائية", "reason": "دخول ماء داخل جمة المراية أثناء غسيل السيارة يسبب شورت بالماطور الصغير."},
+            {"item": "Fuse 20", "amp": "30A", "type": "fuse", "en": "Heater Blower Motor", "ar": "فان التبريد والتدفئة الداخلي", "reason": "تصلب مروحة الفان الداخلية بالأوساخ يسحب تياراً يتجاوز الـ 30 أمبير."},
+            {"item": "Fuse 21", "amp": "7.5A", "type": "fuse", "en": "Glove Box Light / Clock / OBC", "ar": "ضوء الجكمجة والساعة الإلكترونية البلادية", "reason": "سقوط غرض معدني داخل فتحة الجداحة أو شورت بضفيرة الساعة الكرت."},
+            {"item": "Fuse 22", "amp": "7.5A", "type": "fuse", "en": "Side Marker Lights (Left)", "ar": "اللايت الصغير والنمرة جهة اليسار", "reason": "ماس كهربائي في ضفيرة الصندوق الخلفي المشهورة بالقطع."},
+            {"item": "Fuse 23", "amp": "7.5A", "type": "fuse", "en": "Side Marker Lights (Right)", "ar": "اللايت الصغير والنمرة جهة اليمين", "reason": "شورت أو رطوبة بقاعدة المصباح الصغير الأمامي الأيمن."},
+            {"item": "Fuse 24", "amp": "15A", "type": "fuse", "en": "Hazard Flashers", "ar": "الإشارات التحذيرية الرباعية", "reason": "تلف ريلاي الإشارات الداخلي (الكتوت مالت الرمش)."},
+            {"item": "Fuse 26", "amp": "30A", "type": "fuse", "en": "Power Windows (Main)", "ar": "تغذية جامات الأبواب الرئيسية", "reason": "قفل مفتاح التحكم بالجام الكهربائي في وضع التشغيل المستمر."},
+            {"item": "Fuse 27", "amp": "15A", "type": "fuse", "en": "Central Locking System", "ar": "قفل الأبواب المركزي (السنترلوك)", "reason": "قفل أحد مواطير الأبواب ميكانيكياً مسبباً حشر وسحب أمبير قاتل للفيوز."},
+            {"item": "Fuse 28", "amp": "15A", "type": "fuse", "en": "Cigarette Lighter", "ar": "الجداحة ومخرج الطاقة الرئيسي", "reason": "وقوع عملة معدنية أو استخدام شاحن تجاري مكسور الرأس يدمج القطبين الحار والبارد."},
+            {"item": "Fuse 29", "amp": "7.5A", "type": "fuse", "en": "Fog Lights (Left)", "ar": "بروجكتر الدعامية (الكشاف الأيسر)", "reason": "موقع البروجكتر السفلي يجعله عرضة لضربات الحصى ودخول مياه الأمطار الشديدة."},
+            {"item": "Fuse 30", "amp": "7.5A", "type": "fuse", "en": "Fog Lights (Right)", "ar": "بروجكتر الدعامية (الكشاف الأيمن)", "reason": "موقع البروجكتر السفلي يجعله عرضة لدخول مياه الأمطار الشديدة."},
+            {"item": "Relay K1", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan Normal Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة البطيئة)", "reason": "تآكل نقاط التلامس الداخلي بسبب كثرة العمل بالصيف."},
+            {"item": "Relay K2", "amp": "Relay", "type": "relay", "en": "Horn Relay", "ar": "كتف الهورن المنبه", "reason": "التماس خارجي في البوق الأمامي يسبب بقاء الكتوت معلقاً."},
+            {"item": "Relay K3", "amp": "Relay", "type": "relay", "en": "High Beam Headlight Relay", "ar": "كتف اللايت العالي", "reason": "تركيب لمبات تجارية بقوة 100 واط تذيب الأقطاب الداخلية للكتف."},
+            {"item": "Relay K4", "amp": "Relay", "type": "relay", "en": "Heater Blower Relay", "ar": "كتف فان مقصورة السيارة الداخلي", "reason": "الحمل العالي الناتج عن مروحة الفان الثقيلة يصهر بلاستيك الكتف الخارجي."},
+            {"item": "Relay K5", "amp": "Relay", "type": "relay", "en": "Rear Window Defogger Relay", "ar": "كتف هيتر الجامة الخلفية", "reason": "تركه شغالاً لساعات طويلة في الشتاء يحرق ملف الكتف."},
+            {"item": "Relay K6", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan High Speed Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة العالية)", "reason": "تلفه يسبب قطع السرعة الثانية ويسبب حماوة سريعة."},
+            {"item": "Relay K7", "amp": "Relay", "type": "relay", "en": "Unloader Relay", "ar": "كتف عزل الأحكام وتوزيع حار السويتش", "reason": "مسؤول عن فصل التغذية عن الملحقات أثناء نقرة السلف."},
+            {"item": "Relay K8", "amp": "Relay", "type": "relay", "en": "Main DME Engine Relay", "ar": "كتف عقل المحرك الرئيسي", "reason": "الحرارة الشديدة تفك لحامات الكارت الداخلي؛ يسبب انطفاء المحرك فجأة."},
+            {"item": "Relay K9", "amp": "Relay", "type": "relay", "en": "Fuel Pump Relay", "ar": "كتف مضخة الوقود (الفيت بامب)", "reason": "انسداد الفلتر يزيد سحب تيار الماطور فيحترق الكتف وتتوقف السيارة."}
+        ]
+    },
+    "E32": {
+        "العلبة الأمامية (الفيوزات والكتفات كاملة)": [
+            {"item": "Fuse 1", "amp": "15A", "type": "fuse", "en": "Fuel Pump", "ar": "مضخة الوقود (الفيت بامب)", "reason": "تراكم الأوساخ بالتانكي أو استخدام نوعية فيت بامب رديئة."},
+            {"item": "Fuse 2", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Left)", "ar": "اللايت العالي الأيسر", "reason": "شورت أو رطوبة بفيشة الفانوس الأمامي الأيسر."},
+            {"item": "Fuse 3", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Right)", "ar": "اللايت العالي الأيمن", "reason": "تآكل عازل ضفيرة الفانوس الأيمن."},
+            {"item": "Fuse 4", "amp": "15A", "type": "fuse", "en": "Turn Signals", "ar": "الإشارات الجانبية والرمش", "reason": "عطل كارت الفليشر المدمج بالعلبة أو التماس وايرات الرمش."},
+            {"item": "Fuse 5", "amp": "30A", "type": "fuse", "en": "Wiper / Washer Motor", "ar": "ماسحات الزجاج وماطور المي", "reason": "حشر أذرع الماسحات الميكانيكية بسبب تراكم الأوساخ الجافة."},
+            {"item": "Fuse 6", "amp": "7.5A", "type": "fuse", "en": "Stoplights", "ar": "أضواء البريك (الستوب)", "reason": "عطل أو قصر في جوزة البريك الموجودة فوق دواسة القدم."},
+            {"item": "Fuse 7", "amp": "15A", "type": "fuse", "en": "Low Beam Headlight (Left)", "ar": "اللايت الناصي الأيسر", "reason": "دخول مياه لفيشة اللمبة أو ربط زنون تجاري يسحب أمبير عالي."},
+            {"item": "Fuse 8", "amp": "15A", "type": "fuse", "en": "Low Beam Headlight (Right)", "ar": "اللايت الناصي الأيمن", "reason": "شورت بضفيرة المصباح المارة بجانب الراديتر."},
+            {"item": "Fuse 9", "amp": "15A", "type": "fuse", "en": "ABS System", "ar": "منظومة البريك ABS", "reason": "شورت في ماجول الـ ABS أو تآكل وايرات حساس التواير."},
+            {"item": "Fuse 10", "amp": "7.5A", "type": "fuse", "en": "Instrument Cluster", "ar": "لوحة العدادات (الدشابول)", "reason": "سيلان أسيد بطاريات كارت العدادات البلادي على البورد الخلفي."},
+            {"item": "Fuse 11", "amp": "15A", "type": "fuse", "en": "Hazard Flashers / OBC", "ar": "التحذير الرباعي وكمبيوتر الأعطال المدمج", "reason": "عطل دكمة الفلاشر الرباعي أو شورت بضفيرة الشاشة الوسطية."},
+            {"item": "Fuse 12", "amp": "10A", "type": "fuse", "en": "Radio / Audio", "ar": "المسجل ونظام الصوت", "reason": "ربط مسجل تجاري بطرق دمج الوايرات بدون فيشة بلادية."},
+            {"item": "Fuse 13", "amp": "7.5A", "type": "fuse", "en": "Instrument Lighting", "ar": "إنارة أزرار الدشابول والستيرن", "reason": "شورت في لوحة التحكم برفع وخفض الإنارة الداخلية."},
+            {"item": "Fuse 14", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (Low Speed)", "ar": "مروحة التبريد الإضافية (السرعة 1)", "reason": "تلف مقاومة المروحة السطحية الأمامية الخارجية."},
+            {"item": "Fuse 15", "amp": "7.5A", "type": "fuse", "en": "Diagnostic Port", "ar": "فيشة فحص الكمبيوتر الدائرية تحت البونيد", "reason": "دخول رطوبة ومياه غسيل المحرك داخل الفيشة الـ 20 بن."},
+            {"item": "Fuse 16", "amp": "20A", "type": "fuse", "en": "Heated Seats (Front)", "ar": "تدفئة الكراسي الأمامية", "reason": "قطع بهيتر الكشن المرن نتيجة الجلوس القوي والصدمات."},
+            {"item": "Fuse 17", "amp": "7.5A", "type": "fuse", "en": "Air Conditioning Control", "ar": "لوحة تحكم التبريد وماطور تدوير المياه", "reason": "عطل ماطور تدوير مياه التدفئة الإضافي بجانب صبابات التدفئة."},
+            {"item": "Fuse 18", "amp": "15A", "type": "fuse", "en": "License Plate Lights / Parking Lights", "ar": "أضواء النمرة واللايت الصغير الأيسر", "reason": "شورت حاد بمفصل وايرات غطاء الصندوق الخلفي."},
+            {"item": "Fuse 19", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (High Speed)", "ar": "مروحة التبريد الإضافية (السرعة 2)", "reason": "ارتفاع ضغط غاز التبريد بشكل جنوني أو قفل ماطور المروحة."},
+            {"item": "Fuse 20", "amp": "10A", "type": "fuse", "en": "Heater Valves / Climate Control", "ar": "صبابات التدفئة ولوحة التكييف", "reason": "قفل حواضن صبابات التدفئة الكهربائية مسبباً رفع الأمبير."},
+            {"item": "Fuse 21", "amp": "15A", "type": "fuse", "en": "Interior Lights / Trunk Light", "ar": "الإنارة الداخلية وإنارة الصندوق", "reason": "التماس واير دكمة الباب مع الشاصي أو نسيان ضوء الصندوق شغالاً."},
+            {"item": "Fuse 22", "amp": "30A", "type": "fuse", "en": "Headlight Washers", "ar": "ماطور غاسلات الفوانيس الأمامية", "reason": "تصلب الماطور الصغير المخصص لغسل اللايتات بسبب الأوساخ."},
+            {"item": "Fuse 23", "amp": "7.5A", "type": "fuse", "en": "Parking Lights (Right)", "ar": "اللايت الصغير الأيمن وأضواء النمرة يمين", "reason": "رطوبة بالبج لايت الخلفي الأيمن مسبباً شورت بالقاعدة."},
+            {"item": "Fuse 24", "amp": "10A", "type": "fuse", "en": "Hazard Control Unit", "ar": "وحدة تحكم الفلاشر والرمش", "reason": "عطل داخلي في ريلاي الإشارات."},
+            {"item": "Fuse 26", "amp": "30A", "type": "fuse", "en": "Engine Management (DME)", "ar": "تغذية عقل المحرك الرئيسي", "reason": "شورت حاد في ضفيرة النوزلات أو الكويلات فوق المحرك."},
+            {"item": "Fuse 27", "amp": "7.5A", "type": "fuse", "en": "Airbag System (SRS)", "ar": "منظومة الأيرباج والسلامة", "reason": "شورت في شريط الأيرباج داخل الستيرن."},
+            {"item": "Fuse 28", "amp": "15A", "type": "fuse", "en": "Automatic Transmission Module", "ar": "كمبيوتر الكير الأوتوماتيك", "reason": "دخول زيت أو ماء لفيشة الكير الدائرية السفلية الـ 12 بن."},
+            {"item": "Fuse 29", "amp": "7.5A", "type": "fuse", "en": "Alternator Regulator", "ar": "منظم شحن الداينمو (الفحمات)", "reason": "تلف كتوت الداينمو الداخلي أو تيار عكسي من بطارية تالفة."},
+            {"item": "Relay K1", "amp": "Relay", "type": "relay", "en": "Starter Relay", "ar": "كتف السلف (الستارتر)", "reason": "تآكل الأقطاب الداخلية بسبب النقر المستمر وثقل المحرك."},
+            {"item": "Relay K2", "amp": "Relay", "type": "relay", "en": "DME Main Relay", "ar": "كتف عقل المحرك الرئيسي (الأبيض)", "reason": "تفصم اللحامات الداخلية بسبب حرارة المحرك العالية."},
+            {"item": "Relay K3", "amp": "Relay", "type": "relay", "en": "Fuel Pump Relay", "ar": "كتف مضخة الوقود", "reason": "ارتفاع أمبير الفيت بامب يذيب تماسات النحاس الداخلية للكتف."},
+            {"item": "Relay K4", "amp": "Relay", "type": "relay", "en": "Low Beam Relay", "ar": "كتف اللايت الناصي الرئيسي", "reason": "تلفه يسبب انطفاء المصابيح الأمامية فجأة بالليل."},
+            {"item": "Relay K5", "amp": "Relay", "type": "relay", "en": "High Beam Relay", "ar": "كتف اللايت العالي", "reason": "الحمل الزائد عند الرماش المستمر يحرقه ميكانيكياً."},
+            {"item": "Relay K6", "amp": "Relay", "type": "relay", "en": "Fog Light Relay", "ar": "كتف كشافات الضباب الأمامية", "reason": "دخول ماء للبروجكترات يسبب شورت يضرب الكتف."},
+            {"item": "Relay K7", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan Low Speed Relay", "ar": "كتف مروحة التبريد (السرعة الأولى البطيئة)", "reason": "العمل المستمر بالازدحامات مع التكييف يتلف نقاط التلامس."},
+            {"item": "Relay K8", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan High Speed Relay", "ar": "كتف مروحة التبريد (السرعة الثانية العالية)", "reason": "منعطف أمان خطير لحماية المحرك من الغليان."},
+            {"item": "Relay K9", "amp": "Relay", "type": "relay", "en": "A/C Compressor Clutch Relay", "ar": "كتف كلتش كومبريسر التبريد", "reason": "قفل كلتش الكومبريسر ميكانيكياً يسحب أمبير حاد يضرب الكتف."},
+            {"item": "Relay K10", "amp": "Relay", "type": "relay", "en": "Horn Relay", "ar": "كتف الهورن الأساسي", "reason": "دخول مياه للبوق يضرب ملف الكتف المغناطيسي."}
+        ],
+        "العلبة الخلفية (تحت الكشن الخلفي)": [
+            {"item": "Fuse 30", "amp": "7.5A", "type": "fuse", "en": "Central Locking / GM Module", "ar": "السنترلوك وقفل الأبواب وكمبيوتر البودي GM", "reason": "حشر أو قفل ماطور أحد الأبواب الأربعة ميكانيكياً يزيد المقاومة."},
+            {"item": "Fuse 31", "amp": "7.5A", "type": "fuse", "en": "Power Mirrors", "ar": "المرايا الجانبية الكهربائية", "reason": "دخول مياه لجهة المراية يسبب شورت بالماطور الصغير."},
+            {"item": "Fuse 32", "amp": "25A", "type": "fuse", "en": "Rear Window Defogger", "ar": "هيتر الجامة الخلفية", "reason": "قطع في الخطوط الحرارية المطبوعة على الزجاج الخلفي."},
+            {"item": "Fuse 34", "amp": "25A", "type": "fuse", "en": "Power Seat (Driver)", "ar": "تحكم كرسي السائق الكهربائي", "reason": "وقوع غرض معدني يعيق حركة مسارات الماطور تحت الكرسي."},
+            {"item": "Fuse 35", "amp": "25A", "type": "fuse", "en": "Power Seat (Passenger)", "ar": "تحكم كرسي المعاون الكهربائي", "reason": "ثقل بالمسارات نتيجة جفاف الشحم الميكانيكي البلادي."},
+            {"item": "Fuse 36", "amp": "30A", "type": "fuse", "en": "Sunroof Motor", "ar": "ماطور فتحة السقف (البرج)", "reason": "انسداد مجاري التصريف يؤدي لغرق ماطور البرج بالماء."},
+            {"item": "Fuse 41", "amp": "30A", "type": "fuse", "en": "Front Power Windows", "ar": "جام الأبواب الأمامية الكهربائي", "reason": "تلف فحمات ماطور الجام أو خروج الزجاج من السكة المطاطية."},
+            {"item": "Fuse 42", "amp": "30A", "type": "fuse", "en": "Rear Power Windows", "ar": "جام الأبواب الخلفية الكهربائي", "reason": "عبث الأطفال المتكرر برفع وتنزيل الجام يحمي الماطور ويحرقه."},
+            {"item": "Relay K15", "amp": "Relay", "type": "relay", "en": "Rear Window Defogger Relay", "ar": "كتف هيتر الجامة الخلفية", "reason": "سحب تيار عالي ومستمر يذيب فيشة القاعدة الخلفية."},
+            {"item": "Relay K16", "amp": "Relay", "type": "relay", "en": "Power Window Relay (Rear)", "ar": "كتف تحكم جام الأبواب الخلفية", "reason": "لعب الأطفال بدكم الجام الخلفي يسبب حماوة وتلف التماسات الداخلية."},
+            {"item": "Relay K17", "amp": "Relay", "type": "relay", "en": "Central Locking Main Relay", "ar": "كتف منظومة قفل السنترلوك الرئيسي", "reason": "أعطال في كوالين الأبواب تحشر الكتف بوضعية الغلق المستمر فيحترق."}
+        ]
+    },
+    "E34": {
+        "العلبة الأمامية (تحت البونيد يسار - كاملة)": [
+            {"item": "Fuse 1", "amp": "15A", "type": "fuse", "en": "Fuel Pump, Oxygen Sensor Heater", "ar": "مضخة الوقود (الفيت بامب) وحمّاء حساس الصالنصة", "reason": "انسداد فلتر البنزين، أو ماس بضفيرة حساس الصالنصة بسبب ملامسة الإكزوزت الحار."},
+            {"item": "Fuse 2", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Left)", "ar": "اللايت العالي الأيسر", "reason": "دخول رطوبة لفيشة المصابيح أو استخدام قلوبات تجارية ذات واتية عالية."},
+            {"item": "Fuse 3", "amp": "7.5A", "type": "fuse", "en": "High Beam Headlight (Right)", "ar": "اللايت العالي الأيمن", "reason": "ماس كهربائي في ضفيرة الفانوس الأيمن أو رطوبة."},
+            {"item": "Fuse 4", "amp": "15A", "type": "fuse", "en": "Turn Signals, Back-up Lights", "ar": "الإشارات (الفلاشر) وبك لايت الرجوع للخلف", "reason": "شورت في قاعدة فليشر المجموعات أو تآكل وايرات حساس الكير الخلفي أسفل السيارة."},
+            {"item": "Fuse 5", "amp": "30A", "type": "fuse", "en": "Windshield Wipers & Washer Pump", "ar": "ماسحات الزجاج وماطور مي الماسحات", "reason": "حشر أذرع الماسحات الميكانيكية بسبب الأوساخ والتراب."},
+            {"item": "Fuse 6", "amp": "7.5A", "type": "fuse", "en": "Stoplights, Cruise Control", "ar": "أضواء البريك (الستوب) ومثبت السرعة", "reason": "تلف جوزة البريك الموجودة فوق دواسة القدم (تسبب شورت أو بقاء الضوء شغالاً)."},
+            {"item": "Fuse 7", "amp": "15A", "type": "fuse", "en": "Low Beam Headlight (Left)", "ar": "اللايت الناصي الأيسر", "reason": "تلف قاعدة اللمبة النحاسية أو دخول مياه غسيل المحرك للفيشة."},
+            {"item": "Fuse 8", "amp": "15A", "type": "fuse", "en": "Low Beam Headlight (Right)", "ar": "اللايت الناصي الأيمن", "reason": "تآكل عازل الواير الرئيسي المار بجانب الراديتر."},
+            {"item": "Fuse 9", "amp": "15A", "type": "fuse", "en": "ABS / ASC System Module", "ar": "منظومة البريك ومانع الانزلاق ABS", "reason": "شورت في عقل الـ ABS الصغير أو تآكل ضفيرة أحد حساسات التواير الأمامية."},
+            {"item": "Fuse 10", "amp": "7.5A", "type": "fuse", "en": "Instrument Cluster", "ar": "لوحة العدادات (الدشابول) ومؤشر الصيانة", "reason": "تلف بطاريات كارت العدادات الداخلي وسيلان الأسيد منها على البورد."},
+            {"item": "Fuse 11", "amp": "15A", "type": "fuse", "en": "Hazard Flashers, Clock, OBC", "ar": "جهاز الفلاشر الرباعي وكمبيوتر الأعطال الصغير", "reason": "عطل مفتاح التحذير الرباعي الداخلي أو شورت بضفيرة الساعة."},
+            {"item": "Fuse 12", "amp": "10A", "type": "fuse", "en": "Radio, Audio System", "ar": "المسجل (الراديو) ونظام الصوت", "reason": "ربط مسجل تجاري خارجي بطريقة دمج الوايرات العشوائية بدون فيشة بلادية."},
+            {"item": "Fuse 13", "amp": "7.5A", "type": "fuse", "en": "Instrument Cluster, Steering Column", "ar": "إنارة الدشابول وأزرار الستيرن", "reason": "تلف جوزة التشغيل (السويتش) السفلي أو شورت في لوحة التحكم بالإنارة."},
+            {"item": "Fuse 14", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (Low Speed)", "ar": "مروحة التبريد الإضافية (السرعة الأولى)", "reason": "تلف مقاومة المروحة الأمامية الخارجية أو ثقل الدوران في الماطور بسبب تآكل البوش."},
+            {"item": "Fuse 15", "amp": "7.5A", "type": "fuse", "en": "Diagnostic Connector", "ar": "فيشة فحص الكمبيوتر وتغذية نظام المحرك", "reason": "دخول مياه لفيشة الفحص الدائرية (20-pin) الموجودة تحت البونيد."},
+            {"item": "Fuse 16", "amp": "20A", "type": "fuse", "en": "Heated Seats (Front)", "ar": "هيترات وتدفئة الكراسي الأمامية", "reason": "قطع أو شورت في أسلاك الهيتر الحراري داخل إسفنج الكشن بسبب الجلوس القوي."},
+            {"item": "Fuse 17", "amp": "7.5A", "type": "fuse", "en": "Air Conditioning Control, Auxiliary Pump", "ar": "لوحة تحكم التبريد وماطور تدوير المياه الإضافي", "reason": "عطل ماطور تدوير مياه التدفئة الصغير (تحت البونيد بجانب اللفات)."},
+            {"item": "Fuse 18", "amp": "15A", "type": "fuse", "en": "License Plate Lights, Parking Lights (Left)", "ar": "أضواء النمرة الخلفية واللايت الصغير الأيسر", "reason": "ماس كهربائي في مفصل وايرات الصندوق الخلفي بسبب كثرة الفتح والغلق."},
+            {"item": "Fuse 19", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (High Speed)", "ar": "مروحة التبريد الإضافية (السرعة الثانية العالية)", "reason": "ارتفاع ضغط غاز التبريد بشكل كبير أو قفل كامل في ماطور المروحة السطحية."},
+            {"item": "Fuse 20", "amp": "10A", "type": "fuse", "en": "Climate Control, Heater Valves", "ar": "لوحة التكييف ولفات التدفئة (الصبابات)", "reason": "قفل حواضن صبابات التدفئة الكهربائية (Water Valves) مما يرفع سحب الأمبير."},
+            {"item": "Fuse 21", "amp": "15A", "type": "fuse", "en": "Interior Lights, Glove Box Light, Trunk Light", "ar": "الإنارة الداخلية، ضوء الجكمجة، وإنارة الصندوق", "reason": "التماس واير دكمة الباب مع شاصي السيارة أو ترك مصباح الصندوق يشتغل لفترة طويلة."},
+            {"item": "Fuse 22", "amp": "30A", "type": "fuse", "en": "Headlight Washers", "ar": "ماطور غاسلات اللايتات الأمامية", "reason": "تصلب الماطور الصغير المخصص لغسل الفوانيس الأمامية نتيجة تراكم الأوساخ."},
+            {"item": "Fuse 23", "amp": "7.5A", "type": "fuse", "en": "Parking Lights (Right)", "ar": "اللايت الصغير الأيمن وأضواء النمرة يمين", "reason": "رطوبة بالبج لايت الأيمن أو شورت بواير الإشارة الصغير."},
+            {"item": "Fuse 24", "amp": "10A", "type": "fuse", "en": "Hazard Flasher Module", "ar": "لوحة التحكم بالرمش الرباعي", "reason": "تلف كارت الريلاي الخاص بالإشارات داخل الععلبة."},
+            {"item": "Fuse 26", "amp": "30A", "type": "fuse", "en": "Main Engine Management (DME Feed)", "ar": "تغذية عقل المحرك الرئيسي (حار سويتش)", "reason": "شورت حاد في ضفيرة النوزلات أو وايرات الكويلات الفوقانية."},
+            {"item": "Fuse 27", "amp": "7.5A", "type": "fuse", "en": "Airbag System (SRS)", "ar": "منظومة الأيرباج والسلامة SRS", "reason": "شورت في شريط الأيرباج الموجود داخل الستيرن."},
+            {"item": "Fuse 28", "amp": "15A", "type": "fuse", "en": "Automatic Transmission Module", "ar": "كمبيوتر الكير الأوتوماتيك", "reason": "دخول زيت أو مياه لفيشة الكير الكبيرة السفلية (فيشة الـ 12 بن)."},
+            {"item": "Fuse 29", "amp": "7.5A", "type": "fuse", "en": "Alternator Voltage Regulator", "ar": "منظم شحن الداينمو (الفحمات)", "reason": "تلف كتوت الداينمو الداخلي أو سحب تيار عكسي من بطارية ضعيفة جداً."},
+            {"item": "Relay K1", "amp": "Relay", "type": "relay", "en": "Starter Relay", "ar": "كتف السلف (الستارتر)", "reason": "تآكل الأقطاب النحاسية الداخلية بسبب كثرة نقرات التشغيل السريعة."},
+            {"item": "Relay K2", "amp": "Relay", "type": "relay", "en": "Horn Relay", "ar": "كتف الهورن (البوق)", "reason": "ماس بأسلاك الهورنات الأمامية بسبب مياه غسيل مقدمة السيارة."},
+            {"item": "Relay K3", "amp": "Relay", "type": "relay", "en": "Low Beam Headlight Relay", "ar": "كتف المصابيح الأمامية الناصية", "reason": "تلفه يسبب انطفاء مفاجئ للضوء الناصي أثناء القيادة ليلاً."},
+            {"item": "Relay K4", "amp": "Relay", "type": "relay", "en": "High Beam Headlight Relay", "ar": "كتف المصابيح الأمامية العالية", "reason": "الرماش المستمر والقوي يسخن البلاتين الداخلي للكتف فيلطش العالي."},
+            {"item": "Relay K5", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan Low Speed Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة الأولى)", "reason": "العمل المتواصل بالصيف الحار مع تشغيل التبريد يصهره."},
+            {"item": "Relay K6", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan High Speed Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة الثانية العالية)", "reason": "يشتغل لحماية المحرك عند الحماوة؛ تعطل الكتف هذا يسبب غليان راديتر الماء فجأة."},
+            {"item": "Relay K7", "amp": "Relay", "type": "relay", "en": "A/C Compressor Clutch Relay", "ar": "كتف كلتش كمبريسر التبريد", "reason": "نقص الغاز أو قفل بكرة الكومبريسر يرفع سحب التيار ويضرب ملف الكتف."},
+            {"item": "Relay K8", "amp": "Relay", "type": "relay", "en": "Wiper/Washer Control Relay", "ar": "كتف (ماجول الطويل) للماسحات وغاسلات الجام", "reason": "دخول مياه للعلبة يضرب الآيسي الداخلي للماجول فتقفل الماسحات."},
+            {"item": "Relay K9", "amp": "Relay", "type": "relay", "en": "Fuel Pump Relay", "ar": "كتف مضخة الوقود (الفيت بامب البرتقالي)", "reason": "ضعف فحمات الفيت بامب يزيد سحب التيار النحاسي فيموت الكتف فجأة وتطفي السيارة."},
+            {"item": "Relay K204", "amp": "Relay", "type": "relay", "en": "Main DME Relay", "ar": "كتف العقل الرئيسي (الكتوت الأبيض الشهير)", "reason": "الحرارة العالية تفك لحام البورد الداخلي للكتف; تطفئ السيارة فجأة وما تشتغل إلا بعد أن تبرد."}
+        ],
+        "العلبة الخلفية (تحت الكشن الخلفي يمين - كاملة)": [
+            {"item": "Fuse 30", "amp": "7.5A", "type": "fuse", "en": "Central Locking System, General Module", "ar": "قفل الأبواب المركزي (السنترلوك) وماجول الـ GM", "reason": "قفل أحد مواطير الأبواب الأربعة ميكانيكياً مما يمنع الحركة ويزيد سحب التيار."},
+            {"item": "Fuse 31", "amp": "7.5A", "type": "fuse", "en": "Power Mirrors, Door Modules", "ar": "المرايا الجانبية الكهربائية", "reason": "دخول مياه داخل جهة المراية الجانبية أو حشر الماطور الصغير للأعلى والأسفل."},
+            {"item": "Fuse 32", "amp": "25A", "type": "fuse", "en": "Rear Window Defogger", "ar": "هيتر الجامة الخلفية (مزيل الضباب)", "reason": "قطع في الخطوط الحرارية Mلمطبوعة على الزجاج الخلفي يسبب قصر بالدائرة."},
+            {"item": "Fuse 33", "amp": "7.5A", "type": "fuse", "en": "Left Parking Light", "ar": "اللايت الصغير جهة اليسار الخلفي والجانبي", "reason": "رطوبة بقاعدة البجلايت تسبب قصر التغذية."},
+            {"item": "Fuse 34", "amp": "25A", "type": "fuse", "en": "Power Seat (Driver)", "ar": "تحكم كرسي السائق الكهربائي", "reason": "وقوع عملة معدنية أو غرض تحت الكرسي يعيق حركة الماطور أثناء التقديم أو الترجيع."},
+            {"item": "Fuse 35", "amp": "25A", "type": "fuse", "en": "Power Seat (Passenger)", "ar": "تحكم كرسي المعاون الكهربائي", "reason": "ثقل في مسارات الكرسي بسبب جفاف الشحم الميكانيكي المانع للاحتكاك."},
+            {"item": "Fuse 36", "amp": "30A", "type": "fuse", "en": "Sunroof Motor", "ar": "ماطور فتحة السقف (البرج)", "reason": "انسداد مجاري تصريف المطر يؤدي لغرق ماطور البرج بالماء وحدوث التماس مباشر."},
+            {"item": "Fuse 37", "amp": "10A", "type": "fuse", "en": "Rear Air Conditioning / Aux Blower", "ar": "فان التبريد الخلفي الإضافي (إن وجد)", "reason": "تحميل زائد على ماطور الفان الخلفي الصغير."},
+            {"item": "Fuse 40", "amp": "10A", "type": "fuse", "en": "Instrument Cluster / Steering Module", "ar": "لوحة الفحص وتغذية ذاكرة الستيرن الكهربائي", "reason": "شورت بظفيرة التلسكوب الكهربائي ميكانيكياً."},
+            {"item": "Fuse 41", "amp": "30A", "type": "fuse", "en": "Front Power Windows", "ar": "جام الأبواب الأمامية الكهربائي", "reason": "تلف فحمات ماطور الجام أو خروج زجاج الباب من السكة المطاطية مما يثقل الحمل."},
+            {"item": "Fuse 42", "amp": "30A", "type": "fuse", "en": "Rear Power Windows", "ar": "جام الأبواب الخلفية الكهربائي", "reason": "عبث الأطفال المتكرر برفع وتنزيل الجام يؤدي لحماوة الماطور وقصر دائرته."},
+            {"item": "Fuse 43", "amp": "7.5A", "type": "fuse", "en": "General Module Backup Feed", "ar": "تغذية الطوارئ وذاكرة كمبيوتر البودي GM", "reason": "ماس حاد في أقفال الأبواب السفلية الخارجي."},
+            {"item": "Fuse 44", "amp": "15A", "type": "fuse", "en": "Map Lights / Vanity Mirrors", "ar": "إنارة القراءة بالمقاعد الخلفية ومرايا الشماسات", "reason": "شورت عند سحب شماسة السائق ميكانيكياً مسبباً تآكل الأسلاك النحاسية."},
+            {"item": "Fuse 46", "amp": "15A", "type": "fuse", "en": "Rear Central Locking Motors", "ar": "مواطير قفل الأبواب الخلفية والجكمجة الخلفية", "reason": "حشر قفل تانكي البنزين الخارجي (الغطاء) يضرب هذا الفيوز دائماً."},
+            {"item": "Fuse 47", "amp": "30A", "type": "fuse", "en": "Heated Rear Seats", "ar": "هيترات وتدفئة الكراسي الخلفية الفول مواصفات", "reason": "شورت أو قطع بالهيتر المرن المدمج بجلد الكراسي."},
+            {"item": "Relay K15", "amp": "Relay", "type": "relay", "en": "Rear Window Defogger Relay", "ar": "كتف هيتر الجامة الخلفية", "reason": "الاستخدام الطويل لخطوط التدفئة بالزجاج الخلفي يحرق بلاتين الكتف."},
+            {"item": "Relay K16", "amp": "Relay", "type": "relay", "en": "Power Window Consumer Relay", "ar": "كتف تغذية جام الأبواب والفتحة العام", "reason": "أعطال أو شورت بضفيرة أزرار الكونسول الوسطي يسبب تلف الملف الكهربائي للكتف."},
+            {"item": "Relay RM1", "amp": "Relay Module", "type": "relay", "en": "Relay Module (RM)", "ar": "ماجول الريلايات الخلفي (RM) لأنظمة الراحة والسنترلوك", "reason": "دخول مياه أو رطوبة تحت الكشن الخلفي يؤدي لتآكل أرجل البورد الإلكتروني وتوقف السنترلوك."}
+        ]
+    },
+    "E36": {
+        "علبة المحرك الموحدة (كاملة 100%)": [
+            {"item": "Fuse 1", "amp": "30A", "type": "fuse", "en": "Blower Motor (AC/Heater)", "ar": "فان التبريد والتدفئة الداخلي المقصورة", "reason": "تصلب المروحة الداخلية بالأوساخ أو تلف المقاومة الشهيرة بالـ E36."},
+            {"item": "Fuse 3", "amp": "10A", "type": "fuse", "en": "Fog Lights (Front)", "ar": "كشافات البروجكتر الأمامية", "reason": "قرب الكشافات من الأرض يعرضها لمياه الأمطار والرطوبة المستمرة."},
+            {"item": "Fuse 4", "amp": "10A", "type": "fuse", "en": "Fog Light (Rear)", "ar": "مصباح الضباب الخلفي", "reason": "ماس كهربائي في قاعدة البج لايت الخلفية."},
+            {"item": "Fuse 5", "amp": "10A", "type": "fuse", "en": "High Beam Headlight (Left)", "ar": "اللايت العالي الأيسر", "reason": "شورت أو رطوبة في فيشة الفانوس الأمامي الأيسر."},
+            {"item": "Fuse 6", "amp": "10A", "type": "fuse", "en": "High Beam Headlight (Right)", "ar": "اللايت العالي الأيمن", "reason": "التماس في ضفيرة الفانوس الأيمن."},
+            {"item": "Fuse 7", "amp": "10A", "type": "fuse", "en": "Central Locking / Anti-theft", "ar": "منظومة قفل السنترلوك وجهاز الإنذار", "reason": "عطل كرت السنترلوك الداخلي ZKE الشهير بالاحتراق."},
+            {"item": "Fuse 8", "amp": "15A", "type": "fuse", "en": "ABS System Module", "ar": "منظومة البريك ABS", "reason": "خلل داخلي في ماجول الـ ABS أو شورت بحساس التواير."},
+            {"item": "Fuse 9", "amp": "15A", "type": "fuse", "en": "Engine Management Mod", "ar": "حساسات ومكونات المحرك", "reason": "التماس واير حساس الأوكسجين (الصالنصة) مع الحديد الساخن."},
+            {"item": "Fuse 10", "amp": "30A", "type": "fuse", "en": "Power Window (Front Passenger)", "ar": "جام الباب الأمامي الأيمن (المعاون)", "reason": "خروج الجام من السكة المطاطية يزيد الجهد على الماطور فيحترق الفيوز."},
+            {"item": "Fuse 11", "amp": "7.5A", "type": "fuse", "en": "Instrument Cluster / OBD", "ar": "لوحة العدادات وفيشة الفحص OBD", "reason": "ربط أجهزة فحص رديئة تسوي شورت بالبنات الداخلية لحار السويتش."},
+            {"item": "Fuse 12", "amp": "5A", "type": "fuse", "en": "Radio / Audio Power", "ar": "المسجل ونظام الصوت", "reason": "توصيل عشوائي لوايرات المسجل التجاري الجديد بدون فيشة بلادية."},
+            {"item": "Fuse 13", "amp": "30A", "type": "fuse", "en": "Power Window (Front Driver)", "ar": "جام الباب الأمامي الأيسر (السائق)", "reason": "تآكل تروس ماطور الجام أو تصلب الميكانيكية لجفاف الشحم."},
+            {"item": "Fuse 14", "amp": "30A", "type": "fuse", "en": "Power Window (Rear Left)", "ar": "جام الباب الخلفي الأيسر", "reason": "مفتاح الجام الخلفي بشكل متكرر يحمي الماطور."},
+            {"item": "Fuse 15", "amp": "30A", "type": "fuse", "en": "Power Window (Rear Right)", "ar": "جام الباب الخلفي الأيمن", "reason": "حشر الزجاج ميكانيكياً بسبب تآكل المجرى."},
+            {"item": "Fuse 16", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (Low Speed)", "ar": "مروحة التبريد الإضافية (السرعة 1)", "reason": "عطل مقاومة المروحة السطحية الخارجية."},
+            {"item": "Fuse 17", "amp": "10A", "type": "fuse", "en": "Sunroof Control Module", "ar": "لوحة تحكم وماطور فتحة السقف", "reason": "دخول مياه من قنوات التصريف التالفة للماطور."},
+            {"item": "Fuse 18", "amp": "15A", "type": "fuse", "en": "Fuel Pump", "ar": "مضخة الوقود (الفيت بامب)", "reason": "ضعف ماطور الفيت بامب وانسداد الفلتر يزيد المقاومة وسحب التيار حاد."},
+            {"item": "Fuse 19", "amp": "30A", "type": "fuse", "en": "Auxiliary Fan (High Speed)", "ar": "مروحة التبريد الإضافية (السرعة 2)", "reason": "ارتفاع ضغط غاز منظومة التكييف بشكل كبير بالصيف."},
+            {"item": "Fuse 20", "amp": "10A", "type": "fuse", "en": "Low Beam Headlight (Left)", "ar": "اللايت الناصي الأيسر", "reason": "دخول رطوبة لقاعدة اللمبة النحاسية."},
+            {"item": "Fuse 21", "amp": "10A", "type": "fuse", "en": "Low Beam Headlight (Right)", "ar": "اللايت الناصي الأيمن", "reason": "ماس كهربائي في ضفيرة الواير الرئيسي المار بجانب الراديتر."},
+            {"item": "Fuse 22", "amp": "5A", "type": "fuse", "en": "Parking Lights (Left)", "ar": "اللايت الصغير والنمرة جهة اليسار", "reason": "شورت بوايرات الصندوق الخلفي عند مفصل الحركة."},
+            {"item": "Fuse 23", "amp": "5A", "type": "fuse", "en": "Parking Lights (Right)", "ar": "اللايت الصغير والنمرة جهة اليمين", "reason": "رطوبة بالبج لايت الخلفي الأيمن."},
+            {"item": "Fuse 24", "amp": "10A", "type": "fuse", "en": "Hazard Flashers", "ar": "الإشارات الرباعية التحذيرية", "reason": "عطل دكمة الإشارات أو ريلاي الرمش المدمج."},
+            {"item": "Fuse 25", "amp": "5A", "type": "fuse", "en": "Body Electronics", "ar": "كمبيوتر البودي المدمج ZKE وذاكرة OBC", "reason": "أعطال بكهرباء الغرفة والتابلوه."},
+            {"item": "Fuse 26", "amp": "10A", "type": "fuse", "en": "DME Computer Main Feed", "ar": "تغذية عقل السيارة الأساسي", "reason": "شورت حاد بضفيرة النوزلات أو الكويلات فوق المحرك."},
+            {"item": "Fuse 27", "amp": "5A", "type": "fuse", "en": "Central Locking System", "ar": "قفل الأبواب المركزي (السنترلوك)", "reason": "قفل أحد كوالين الأبواب ميكانيكياً يزيد المقاومة الكهربائية بالماطور."},
+            {"item": "Fuse 28", "amp": "15A", "type": "fuse", "en": "Cigarette Lighter", "ar": "جداحة ومخرج الطاقة الرئيسي", "reason": "سقوط قطعة معدنية أو استخدام شاحن تجاري رديء يدمج القطبين الحار والبارد."},
+            {"item": "Fuse 31", "amp": "5A", "type": "fuse", "en": "Automatic Transmission Module", "ar": "كمبيوتر الجير الأوتوماتيك وعصا التعشيق", "reason": "انسكاب قهوة أو ماء فوق دكمة الجير الداخلي مسبباً شورت بالبورد."},
+            {"item": "Fuse 33", "amp": "10A", "type": "fuse", "en": "Heated Steering / Cruise Module", "ar": "مثبت السرعة وتحكم الطارة", "reason": "شورت في شريط المقود الداخلي السبرنغ."},
+            {"item": "Fuse 34", "amp": "15A", "type": "fuse", "en": "Engine Control Unit Backup", "ar": "ملفات النوزلات النفاثة وبخاخات المحرك", "reason": "تآكل عازل ضفيرة المحرك العلوية."},
+            {"item": "Fuse 35", "amp": "25A", "type": "fuse", "en": "Climate Control Module / Valves", "ar": "لوحة التكييف الديجيتال وصبابات تدفئة المي", "reason": "عطل صباب التدفئة الكهربائي المزدوج."},
+            {"item": "Fuse 37", "amp": "10A", "type": "fuse", "en": "Instrument Cluster Backup / Airbag SRS", "ar": "منظومة الوسائد الهوائية والسلامة والعدادات تيار مستمر", "reason": "شورت داخلي بحساس الوزن تحت كرسي السائق."},
+            {"item": "Fuse 43", "amp": "5A", "type": "fuse", "en": "Interior Lighting Module / Trunk Light", "ar": "مجموعة أضواء السقف والإنارة الترحيبية للغرفة وصندوق السيارة", "reason": "شورت بواير اللمبة الترحيبية السفلية بالأبواب."},
+            {"item": "Fuse 44", "amp": "15A", "type": "fuse", "en": "Headlight Washer System", "ar": "منظومة غسيل الفوانيس بالصدام", "reason": "قفل الماطور الصغير المخصص لضغط الماء."},
+            {"item": "Fuse 46", "amp": "15A", "type": "fuse", "en": "Brake Light Switch", "ar": "جوزة البريك فوق دواسة القدم", "reason": "تلف الجوزة ميكانيكياً يدمج التغذية المباشرة بالشاصي."},
+            {"item": "Relay R1", "amp": "Relay", "type": "relay", "en": "DME Main Relay", "ar": "كتف عقل المحرك الرئيسي للـ E36", "reason": "عطل داخلي ببلاتين التوصيل يمنع إيصال الحار لعقل المحرك."},
+            {"item": "Relay R2", "amp": "Relay", "type": "relay", "en": "Fuel Pump Relay", "ar": "كتف مضخة الوقود (الفيت بامب)", "reason": "ارتفاع أمبير ماطور بنزين السيارة يذيب الأقطاب الداخلية للكتف بالكامل."},
+            {"item": "Relay R3", "amp": "Relay", "type": "relay", "en": "Oxygen Sensor Heater Relay", "ar": "كتف حمّاء حساس الأوكسجين (الصالنصة)", "reason": "شورت بضفيرة الحساس السفلية بسبب الاحتكاك بالأرض يضرب الكتف فوراً."},
+            {"item": "Relay R4", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan Low Speed Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة البطيئة الأولى)", "reason": "العمل المتواصل بالصيف والازدحامات يضعف الملف المغناطيسي للكتف."},
+            {"item": "Relay R5", "amp": "Relay", "type": "relay", "en": "Auxiliary Fan High Speed Relay", "ar": "كتف مروحة التبريد الإضافية (السرعة العالية الثانية)", "reason": "تلف هذا الكتف يسبب حماوة السيارة المفاجئة عند تشغيل التكييف."},
+            {"item": "Relay R6", "amp": "Relay", "type": "relay", "en": "A/C Compressor Clutch Relay", "ar": "كتف كلتش كومبريسر التبريد", "reason": "حمل حاد أو شورت في ملف الكومبريسر المغناطيسي السفلي يذيب الكتف."},
+            {"item": "Relay R7", "amp": "Relay", "type": "relay", "en": "Low Beam Headlight Relay", "ar": "كتف اللايت الناصي الأيسر والأيمن", "reason": "استخدام زنون أو محولات تجارية صينية رديئة ترفع حرارة أطراف الكتف."},
+            {"item": "Relay R8", "amp": "Relay", "type": "relay", "en": "High Beam Headlight Relay", "ar": "كتف اللايت العالي الرماش", "reason": "كثرة الرمش السريع بالليل تعطل زنبرك الكتف الميكانيكي الداخلي."},
+            {"item": "Relay R9", "amp": "Relay", "type": "relay", "en": "Fog Light Relay", "ar": "كتف كشافات البروجكترات الأمامية", "reason": "دخول المياه ومياه الأمطار الشديدة داخل الكشافات يسبب شورت بالكتف العازل."},
+            {"item": "Relay R10", "amp": "Relay", "type": "relay", "en": "Hazard/Turn Signal Flasher Relay", "ar": "كتف الإشارات والتحذير الرباعي (الرمش)", "reason": "عطل هذا الكتف يسبب وقوف الإشارات عن الرمش وتلطش دايماً شغال."}
+        ]
+    }
+};
+
+const diagnosticMap = {
+    "fuel_pump": { "E30": ["Fuse 11", "Relay K9"], "E32": ["Fuse 1", "Relay K3"], "E34": ["Fuse 1", "Relay K9"], "E36": ["Fuse 18", "Relay R2"] },
+    "starter": { "E30": ["Relay K7"], "E32": ["Relay K1"], "E34": ["Relay K1"], "E36": ["Fuse 37", "Fuse 46"] },
+    "dme": { "E30": ["Relay K8"], "E32": ["Fuse 26", "Relay K2"], "E34": ["Fuse 26", "Relay K204"], "E36": ["Fuse 26", "Relay R1"] },
+    "low_beam": { "E30": ["Fuse 13", "Fuse 14", "Relay K10"], "E32": ["Fuse 7", "Fuse 8", "Relay K4"], "E34": ["Fuse 7", "Fuse 8", "Relay K3"], "E36": ["Fuse 20", "Fuse 21", "Relay R7"] },
+    "high_beam": { "E30": ["Fuse 1", "Fuse 2", "Relay K3"], "E32": ["Fuse 2", "Fuse 3", "Relay K5"], "E34": ["Fuse 2", "Fuse 3", "Relay K4"], "E36": ["Fuse 5", "Fuse 6", "Relay R8"] },
+    "fan_low": { "E30": ["Fuse 3", "Relay K1"], "E32": ["Fuse 14", "Relay K7"], "E34": ["Fuse 14", "Relay K5"], "E36": ["Fuse 16", "Relay R4"] },
+    "fan_high": { "E30": ["Fuse 18", "Relay K6"], "E32": ["Fuse 19", "Relay K8"], "E34": ["Fuse 19", "Relay K6"], "E36": ["Fuse 19", "Relay R5"] },
+    "ac_clutch": { "E30": ["Fuse 20"], "E32": ["Fuse 17", "Relay K9"], "E34": ["Fuse 17", "Relay K7"], "E36": ["Fuse 35", "Relay R6"] },
+    "power_windows": { "E30": ["Fuse 17", "Fuse 26"], "E32": ["Fuse 41", "Fuse 42", "Relay K16"], "E34": ["Fuse 41", "Fuse 42", "Relay K16", "Relay RM1"], "E36": ["Fuse 10", "Fuse 13", "Fuse 14", "Fuse 15"] },
+    "sunroof": { "E30": ["Fuse 17"], "E32": ["Fuse 36"], "E34": ["Fuse 36"], "E36": ["Fuse 17"] },
+    "central_lock": { "E30": ["Fuse 27"], "E32": ["Fuse 30", "Relay K17"], "E34": ["Fuse 30", "Fuse 46", "Relay RM1"], "E36": ["Fuse 7", "Fuse 27"] },
+    "cluster": { "E30": ["Fuse 10"], "E32": ["Fuse 10", "Fuse 13"], "E34": ["Fuse 10", "Fuse 13"], "E36": ["Fuse 11", "Fuse 37"] },
+    "turn_signals": { "E30": ["Fuse 4", "Fuse 24"], "E32": ["Fuse 4", "Fuse 11", "Fuse 24"], "E34": ["Fuse 4", "Fuse 11", "Fuse 24"], "E36": ["Fuse 24", "Relay R10"] },
+    "horn": { "E30": ["Fuse 7", "Relay K2"], "E32": ["Fuse 21", "Relay K10"], "E34": ["Fuse 21", "Relay K2"], "E36": ["Fuse 43", "Relay R10"] },
+    "lighter": { "E30": ["Fuse 28"], "E32": ["Fuse 25"], "E34": ["Fuse 28"], "E36": ["Fuse 28"] }
+};
+
+// قاعدة بيانات ترجمة ورسائل الـ OBC
+const obcDatabase = {
+    "coolant_level": {
+        title: "COOLANT LEVEL / KÜHLWASSERSTAND",
+        lang: "إنكليزي: COOLANT LEVEL | ألماني: KÜHLWASSERSTAND",
+        desc: "<strong>الترجمة للعراقي:</strong> نقص بمستوى ماي الراديتر (المطرة ناقصة).<br><strong>التشخيص الفني:</strong> السيارة بيها نقص ماي حقيقي، أو حساس مستوى الماي (Level Sensor) الموجود أسفل المطرة البلاستيك عاطل أو وايراته مقطوعة.",
+        target: "🔍 <strong>الفيوز المسؤول بالـ E34 / E32:</strong> فيوز رقم 17 (لوحة التحكم وماطور المي الإضافي)."
+    },
+    "low_beam_msg": {
+        title: "LOW BEAM / ABBLENDLICHT",
+        lang: "إنكليزي: LOW BEAM | ألماني: ABBLENDLICHT",
+        desc: "<strong>الترجمة للعراقي:</strong> خلل أو انطفاء باللايت الناصي الأمامي.<br><strong>التشخيص الفني:</strong> أحد قلوبات الناصي محروق، أو الفيشة ذايبة، أو عندك مشكلة بكتف اللايت الناصي الرئيسي بداخل علبة المحرك.",
+        target: "🔍 <strong>العناصر المسؤولة:</strong> جيل E34 (فيوز 7 و 8 وكتف K3) | جيل E36 (فيوز 20 و 21 وكتف R7)."
+    },
+    "brake_linings": {
+        title: "BRAKE LININGS / BREMSBELÄGE",
+        lang: "إنكليزي: BRAKE LININGS | ألماني: BREMSBELÄGE",
+        desc: "<strong>الترجمة للعراقي:</strong> تآكل فحمات البريك (الديداشات خلصانة).<br><strong>التشخيص الفني:</strong> فحمات البريك الأمامية يسار أو الخلفية يمين انتهى عمرها وحساس السلك احتك بالديسك، أو السلك مالت الحساس مقطوع ومفصول أثناء الصيانة.",
+        target: "🔍 <strong>الفحص الميكانيكي:</strong> شيك فحمات الجهة الأمامية اليسرى والخلفية اليمنى، وغير الحساس السلك الصغير مع الفحمات الجديدة حتى تطفي الكتابة."
+    },
+    "oil_press": {
+        title: "OIL PRESSURE / ÖLDRUCK MOTOR",
+        lang: "إنكليزي: ENGINE OIL PRESSURE | ألماني: ÖLDRUCK MOTOR",
+        desc: "<strong>الترجمة للعراقي:</strong> 🚨 <strong>خطر جداً!</strong> ضغط زيت المحرك منخفض جداً (المحرك ما يوصله دهن).<br><strong>التشخيص الفني:</strong> طفي السيارة فوراً! السبب نقص حاد بالدهن، أو ولف مضخة الدهن (الأويل بامب) حاشر، أو جوزة الدهن (حساس الضغط) عاطلة وتفتح بارد للشاصي غلط.",
+        target: "🔍 <strong>الفحص الفوري:</strong> شيك قياس الدهن بالمسطرة، وافحص فيشة جوزة الدهن بقرب فلتر الدهن إذا كانت تترشح دهن."
+    },
+    "trans_prog": {
+        title: "TRANS PROGRAM / GETRIEBEPROGRAMM",
+        lang: "إنكليزي: TRANS PROGRAM | ألماني: GETRIEBEPROGRAMM",
+        desc: "<strong>الترجمة للعراقي:</strong> قفل كمبيوتر الكير الأوتوماتيك (الكير دخل بوضع الحماية واللطش على النمرة 3).<br><strong>التشخيص الفني:</strong> عقل الكير فصل بسب هبوط حاد بكهرباء الداينمو (أقل من 11 فولت)، أو دخول مياه وزيت لفيشة الكير الكبيرة السفلية، أو فيوز تغذية العقل ضرب.",
+        target: "🔍 <strong>العناصر المسؤولة:</strong> شيك فيوز الكير (فيوز 28 بـ E34 / E32) أو (فيوز 31 بـ E36) وافحص شحن الداينمو."
+    },
+    "check_control": {
+        title: "CHECK CONTROL / SEE OWNER'S MANUAL",
+        lang: "إنكليزي: CHECK CONTROL | ألماني: BETRIEBSANLEITUNG",
+        desc: "<strong>الترجمة للعراقي:</strong> وجود خطأ عام مخزون بالسيستم (راجع كتالوج السيارة).<br><strong>التشخيص الفني:</strong> الكومبيوتر المركزي التقط عطل في أحد اللمبات أو الحساسات الأساسية ويطلب منك الضغط على زر الـ Check بالدشابول لاستعراض العطل الصريح.",
+        target: "🔍 <strong>الفيوز المسؤول:</strong> شيك فيوزات لوحة العرض والدشابول (فيوز 10 بـ E34) أو (فيوز 11 بـ E36)."
+    },
+    "tail_light": {
+        title: "TAIL LIGHT / RÜCKLICHT",
+        lang: "إنكليزي: TAIL LIGHT | ألماني: RÜCKLICHT",
+        desc: "<strong>الترجمة للعراقي:</strong> طافي ضوء البج لايت الخلفي (اللايت الصغير ورا).<br><strong>التشخيص الفني:</strong> قلوب نمرة خلفي أو مصباح البج لايت محروق أو قاعدته مصدية، أو وايرات الصندوق الخلفي عند المفصل صاير بيها قطع متبادل.",
+        target: "🔍 <strong>الفيوز المسؤول:</strong> فيوز 18 (يسار) وفيوز 23 (يمين) بجيل E34 و E32."
+    },
+    "washer_fluid": {
+        title: "WASHER FLUID LOW / WASCHWASSERSTAND",
+        lang: "إنكليزي: WASHER FLUID LOW | ألماني: WASCHWASSERSTAND",
+        desc: "<strong>الترجمة للعراقي:</strong> ماي ماسحات الجام مخلص.<br><strong>التشخيص الفني:</strong> مطرة المي مالت الماسحات فارغة، أو الحساس العوامة الجانبي بداخل المطرة معلق أو متكلس بالأوساخ.",
+        target: "🔍 <strong>الفيوز المسؤول:</strong> فيوز 5 بـ E34 و E30 المسؤول عن ماطور الماسحات ومي الغسيل."
+    },
+    "brake_light_msg": {
+        title: "BRAKE LIGHT / BREMSLICHT",
+        lang: "إنكليزي: BRAKE LIGHT | ألماني: BREMSLICHT",
+        desc: "<strong>الترجمة للعراقي:</strong> ضوء البريك الخلفي طافي (الستوب عاطل).<br><strong>التشخيص الفني:</strong> لمبات البريك الخلفية محروقة، أو جوزة البريك (Switch) الفوق الدواسة عاطلة وما تخرج حار عند الضغط كلياً.",
+        target: "🔍 <strong>الفيوز المسؤول:</strong> فيوز 6 بـ E34 و E32 و E30 | أو فيوز 46 بـ E36."
+    },
+    "owner_manual": {
+        title: "BETRIEBSANLEITUNG",
+        lang: "لغة ألمانية فقط: BETRIEBSANLEITUNG",
+        desc: "<strong>الترجمة للعراقي:</strong> دليل المالك / تنبيه للمراجعة الفورية.<br><strong>التشخيص الفني:</strong> هذه العبارة تظهر بالألماني ومقابلها بالإنكليزي (OWNER'S MANUAL)، وتطلع دايماً ويا العوارض القوية مثل الحماوة أو نقص زيت المحرك لتنبيه السائق.",
+        target: "🔍 <strong>نصيحة الورشة:</strong> اقلب لغة الدشابول للإنكليزي بالضغط المستمر على زر الـ OBC الأيمن وأنت مشغل السويتش لتسهيل القراءة للزبون."
+    }
+};
+
+let currentFuses = [];
+
+// دالة التبديل بين الأقسام الخمسة بالتطبيق
+function switchTab(tabName) {
+    document.querySelectorAll('.app-section').forEach(sec => sec.classList.remove('active-section'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    
+    if(tabName === 'encyclopedia') {
+        document.getElementById('encyclopediaSection').classList.add('active-section');
+        document.getElementById('btnEncy').classList.add('active');
+    } else if(tabName === 'diagnostic') {
+        document.getElementById('diagnosticSection').classList.add('active-section');
+        document.getElementById('btnDiag').classList.add('active');
+        resetDiagTroubles();
+    } else if(tabName === 'checklist') {
+        document.getElementById('checklistSection').classList.add('active-section');
+        document.getElementById('btnCheck').classList.add('active');
+        loadHistoryLogs();
+    } else if(tabName === 'relay') {
+        document.getElementById('relaySection').classList.add('active-section');
+        document.getElementById('btnRelay').classList.add('active');
+        calculateRelayMapping();
+    } else if(tabName === 'obc') {
+        document.getElementById('obcSection').classList.add('active-section');
+        document.getElementById('btnObc').classList.add('active');
+        document.getElementById("obcMsgSelect").value = "";
+        document.getElementById("obcCardOutput").style.display = "none";
+    }
+}
+
+// دالات القسم الأول: الموسوعة والبحث
+function updateBoxes() {
+    const model = document.getElementById("modelSelect").value;
+    const boxSelect = document.getElementById("boxSelect");
+    const boxLabel = document.getElementById("boxLabel");
+    const searchWrapper = document.getElementById("searchWrapper");
+    const resultsDiv = document.getElementById("results");
+    const carInfo = document.getElementById("carInfo");
+    
+    boxSelect.innerHTML = '<option value="">-- اختر العلبة --</option>';
+    resultsDiv.innerHTML = '';
+    searchWrapper.style.display = "none";
+    
+    if (model && bmwDatabase[model]) {
+        carInfo.innerText = carDetails[model];
+        carInfo.style.display = "block";
+        boxSelect.style.display = "block";
+        boxLabel.style.display = "block";
+        Object.keys(bmwDatabase[model]).forEach(box => {
+            let opt = document.createElement("option");
+            opt.value = box;
+            opt.innerText = box;
+            boxSelect.appendChild(opt);
+        });
+    } else {
+        boxSelect.style.display = "none";
+        boxLabel.style.display = "none";
+        carInfo.style.display = "none";
+    }
+}
+
+function loadFuses() {
+    const model = document.getElementById("modelSelect").value;
+    const box = document.getElementById("boxSelect").value;
+    const searchWrapper = document.getElementById("searchWrapper");
+    
+    if (model && box && bmwDatabase[model][box]) {
+        currentFuses = bmwDatabase[model][box];
+        searchWrapper.style.display = "block";
+        document.getElementById("searchInput").value = "";
+        renderFuses(currentFuses, "results");
+    } else {
+        searchWrapper.style.display = "none";
+        document.getElementById("results").innerHTML = "";
+    }
+}
+
+function renderFuses(data, targetDivId) {
+    const resultsDiv = document.getElementById(targetDivId);
+    resultsDiv.innerHTML = "";
+    
+    if(data.length === 0) {
+        resultsDiv.innerHTML = "<p style='text-align:center; color:#8a99ad;'>لم يتم العثور على نتائج للبحث.</p>";
+        return;
+    }
+
+    data.forEach(fuse => {
+        let card = document.createElement("div");
+        let isRelay = fuse.type === "relay";
+        card.className = "fuse-card " + (isRelay ? "type-relay" : "type-fuse");
+        
+        let imgUrl = typeImages[fuse.type] || typeImages["fuse"];
+        let badgeClass = isRelay ? "relay-tag" : "fuse-amp";
+        let titleClass = isRelay ? "relay-number" : "fuse-number";
+        
+        card.innerHTML = `
+            <div class="fuse-header">
+                <span class="${titleClass}">${fuse.item}</span>
+                <span class="${badgeClass}">${fuse.amp}</span>
+            </div>
+            <div class="fuse-content-wrapper">
+                <div class="fuse-body">
+                    <div><strong>الوظيفة الأساسية:</strong> ${fuse.ar}</div>
+                    <div class="en-text">Technical Name: ${fuse.en}</div>
+                    <div class="fail-reason">
+                        <strong>⚠️ سبب العطل الشائع:</strong> ${fuse.reason}
+                    </div>
+                </div>
+                <div class="type-image-container">
+                    <img src="${imgUrl}" class="type-image" alt="${fuse.type}">
+                </div>
+            </div>
+        `;
+        resultsDiv.appendChild(card);
+    });
+}
+
+function filterFuses() {
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    const filtered = currentFuses.filter(fuse => 
+        fuse.item.toLowerCase().includes(query) || 
+        fuse.en.toLowerCase().includes(query) || 
+        fuse.ar.includes(query) ||
+        fuse.reason.includes(query)
+    );
+    renderFuses(filtered, "results");
+}
+
+// دالات القسم الثاني: نظام التشخيص الذكي
+function resetDiagTroubles() {
+    document.getElementById("diagTroubleSelect").value = "";
+    document.getElementById("diagResults").innerHTML = "";
+}
+
+function runDiagnostic() {
+    const model = document.getElementById("diagModelSelect").value;
+    const trouble = document.getElementById("diagTroubleSelect").value;
+    const diagResultsDiv = document.getElementById("diagResults");
+    
+    diagResultsDiv.innerHTML = "";
+    if(!model) {
+        diagResultsDiv.innerHTML = "<p style='text-align:center; color:#ff4d4d;'>⚠️ الرجاء اختيار موديل السيارة أولاً!</p>";
+        document.getElementById("diagTroubleSelect").value = "";
+        return;
+    }
+    if(!trouble) return;
+    
+    const targetItems = diagnosticMap[trouble][model];
+    if(!targetItems || targetItems.length === 0) {
+        diagResultsDiv.innerHTML = "<p style='text-align:center; color:#8a99ad;'>لم نجد فيوزات مخصصة لهذا العطل في هذا الجيل.</p>";
+        return;
+    }
+    
+    let matchedData = [];
+    Object.keys(bmwDatabase[model]).forEach(boxName => {
+        bmwDatabase[model][boxName].forEach(item => {
+            if(targetItems.includes(item.item)) matchedData.push(item);
+        });
+    });
+    
+    diagResultsDiv.innerHTML = `<h3 style='color:#f43f5e; font-size:15px; margin-bottom:12px;'>🛠️ العناصر المسؤولة التي يجب فحصها فوراً في جيل ${model}:</h3>`;
+    let tempDiv = document.createElement("div");
+    tempDiv.id = "tempDiagRender";
+    diagResultsDiv.appendChild(tempDiv);
+    renderFuses(matchedData, "tempDiagRender");
+}
+
+// دالات الميزة 3: كارتات الفحص والسجل الذكي
+function populateChecklistBoxes() {
+    const model = document.getElementById("checkModelSelect").value;
+    const boxSelect = document.getElementById("checkBoxSelect");
+    const renderZone = document.getElementById("checklistRenderZone");
+    const saveZone = document.getElementById("saveReportZone");
+    
+    boxSelect.innerHTML = '<option value="">-- اختر العلبة --</option>';
+    renderZone.innerHTML = '';
+    saveZone.style.display = "none";
+    
+    if(model && bmwDatabase[model]) {
+        Object.keys(bmwDatabase[model]).forEach(box => {
+            let opt = document.createElement("option");
+            opt.value = box;
+            opt.innerText = box;
+            boxSelect.appendChild(opt);
+        });
+    }
+}
+
+function generateChecklistItems() {
+    const model = document.getElementById("checkModelSelect").value;
+    const box = document.getElementById("checkBoxSelect").value;
+    const renderZone = document.getElementById("checklistRenderZone");
+    const saveZone = document.getElementById("saveReportZone");
+    
+    renderZone.innerHTML = '';
+    if(!model || !box) { saveZone.style.display = "none"; return; }
+    
+    const elements = bmwDatabase[model][box];
+    saveZone.style.display = "block";
+    
+    renderZone.innerHTML = `<h4 style='color:#10b981; font-size:14px; margin-bottom:10px;'> حط علامة (✅) على الفيوز الخربان أو اللي طلع محروق بفحصك:</h4>`;
+    
+    elements.forEach((elem, index) => {
+        let div = document.createElement("div");
+        div.className = "check-item";
+        let isRelay = elem.type === "relay";
+        let bClass = isRelay ? "badge-r" : "badge-f";
+        
+        div.innerHTML = `
+            <div class="check-info">
+                <span class="check-badge ${bClass}">${elem.item} (${elem.amp})</span>
+                <strong>${elem.ar}</strong>
+            </div>
+            <input type="checkbox" id="chk_${index}" data-name="${elem.item}" data-desc="${elem.ar}">
+        `;
+        renderZone.appendChild(div);
+    });
+}
+
+function saveChecklistReport() {
+    const model = document.getElementById("checkModelSelect").value;
+    const box = document.getElementById("checkBoxSelect").value;
+    const client = document.getElementById("clientName").value.trim() || "سيارة بدون اسم";
+    const notes = document.getElementById("clientNotes").value.trim() || "لا توجد ملاحظات";
+    
+    if(!model || !box) return;
+    
+    let burnedItems = [];
+    const elements = bmwDatabase[model][box];
+    elements.forEach((elem, index) => {
+        let chk = document.getElementById(`chk_${index}`);
+        if(chk && chk.checked) {
+            burnedItems.push(`${elem.item} - ${elem.ar}`);
+        }
+    });
+    
+    let report = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('ar-EG', {hour: '2-digit', minute:'2-digit'}),
+        car: model,
+        boxName: box,
+        clientName: client,
+        userNotes: notes,
+        failures: burnedItems
+    };
+    
+    let history = JSON.parse(localStorage.getItem("bmw_repair_history") || "[]");
+    history.unshift(report);
+    localStorage.setItem("bmw_repair_history", JSON.stringify(history));
+    
+    document.getElementById("clientName").value = "";
+    document.getElementById("clientNotes").value = "";
+    generateChecklistItems();
+    loadHistoryLogs();
+    alert("تم حفظ تقرير السيارة بنجاح داخل سجل الموبايل! 🛠️");
+}
+
+function loadHistoryLogs() {
+    const logsZone = document.getElementById("historyLogsZone");
+    logsZone.innerHTML = "";
+    let history = JSON.parse(localStorage.getItem("bmw_repair_history") || "[]");
+    
+    if(history.length === 0) {
+        logsZone.innerHTML = "<p style='text-align:center; color:#8a99ad; font-size:13px;'>السجل فارغ حالياً، التقارير اللي تحفظها تظهر هنا.</p>";
+        return;
+    }
+    
+    history.forEach(log => {
+        let card = document.createElement("div");
+        card.className = "history-card";
+        
+        let failList = log.failures.length > 0 
+            ? log.failures.map(f => `<span style='color:#ff4d4d;'>❌ ${f}</span>`).join("<br>") 
+            : "<span style='color:#10b981;'>✅ كل الفيوزات سليمة بالفحص</span>";
+            
+        card.innerHTML = `
+            <div class="history-header">
+                <span>👤 ${log.clientName} [${log.car}]</span>
+                <button class="del-btn" onclick="deleteLog(${log.id})">حذف</button>
+            </div>
+            <div style="font-size:12px; color:#8a99ad; margin-bottom:8px;">📅 التاريخ: ${log.date} | العلبة: ${log.boxName}</div>
+            <div style="margin-bottom:8px;"><strong>🔍 العناصر المحروقة المستبدلة:</strong><br>${failList}</div>
+            <div style="background:#13223f; padding:8px; border-radius:5px; font-size:13px; color:#cbd5e1; border:1px solid #2a437e;">
+                <strong>📝 ملاحظات الورشة:</strong> ${log.userNotes}
+            </div>
+        `;
+        logsZone.appendChild(card);
+    });
+}
+
+function deleteLog(id) {
+    if(confirm("هل تريد مسح هذا التقرير من السجل؟")) {
+        let history = JSON.parse(localStorage.getItem("bmw_repair_history") || "[]");
+        history = history.filter(item => item.id !== id);
+        localStorage.setItem("bmw_repair_history", JSON.stringify(history));
+        loadHistoryLogs();
+    }
+}
+
+// دالات الميزة 4: حاسبة تحويل الكتفات المقارن
+const relayPinLayouts = {
+    "dme_white": {
+        title: "كتف العقل (أبيض) - 5 أرجل",
+        bmw: ["30", "85", "86", "87", "87b"],
+        market: ["30", "85", "86", "87", "87a"],
+        table: [
+            { desc: "حار مستمر ثابت (تغذية من البطارية)", bmw: "30", market: "30" },
+            { desc: "بارد كونترول (توجيه إشارة من العقل)", bmw: "85", market: "85" },
+            { desc: "حار سويتش (إشارة فتحة السويتش)", bmw: "86", market: "86" },
+            { desc: "خروج الحار الرئيسي (إلى نوزلات وحساسات)", bmw: "87", market: "87" },
+            { desc: "خروج الحار الفرعي (إلى عقل المحرك الثاني)", bmw: "87b", market: "<span class='pin-match'>87</span> (اربط سلكين سوا)" }
+        ],
+        tip: "⚠️ <strong>ملاحظة فنية مهمة جداً:</strong> بالكتف الأبيض البلادي لـ BMW، الرجلين 87 و 87b يكونون منفصلين داخلياً بس يطلعون نفس الحار عند اللقطة. إذا رهمت كتف عادي خمس أرجل من السوق، رجل 87a راح تطلع كهرباء بالعكس لما السويتش طافي! <br><strong>الحل:</strong> ادمج وايرات الخروج مالت الظفيرة سوا واشبكهم برجل 87 بالكتف الجديد، واترك رجل 87a فارغة تماماً حتى ما يفرغ باتري السيارة!"
+    },
+    "fuel_orange": {
+        title: "كتف الفيت بامب / الهورن - 4 أرجل",
+        bmw: ["30", "85", "86", "87", ""],
+        market: ["30", "85", "86", "87", ""],
+        table: [
+            { desc: "حار رئيسي تغذية (فيوز ثابت)", bmw: "30", market: "30" },
+            { desc: "بارد لقطة التحفيز (ملف الكتف)", bmw: "85", market: "85" },
+            { desc: "حار تشغيل الإشارة (السويتش)", bmw: "86", market: "86" },
+            { desc: "الخروج الحار الذاهب للفيت بامب/الهورن", bmw: "87", market: "87" }
+        ],
+        tip: "✅ <strong>نصيحة الترهيم السريع:</strong> هذا الكتف يركب مكانه أي كتف تجاري 4 أرجل أو 5 أرجل عادي متوفر بالسوق بدون تعديل وايرات لأن توزيع الأرجل (30, 85, 86, 87) مطابق تماماً لبلاد الـ BMW. إذا استخدمت كتف 5 أرجل عادي اترك الرجل الوسطية (87a) فارغة."
+    },
+    "fan_high": {
+        title: "كتف مروحة التبريد المزدوج",
+        bmw: ["30", "85", "86", "87", "88"],
+        market: ["30", "85", "86", "87", "87a"],
+        table: [
+            { desc: "الحار الرئيسي الثقيل للمروحة", bmw: "30", market: "30" },
+            { desc: "خط إشارة حساس الحماوة/التبريد البارد", bmw: "85", market: "85" },
+            { desc: "حار تشغيل ملف التوجيه", bmw: "86", market: "86" },
+            { desc: "خروج سرعة أولى (مقاومة المروحة)", bmw: "87", market: "87" },
+            { desc: "خروج سرعة ثانية عالية (مباشر للماطور)", bmw: "88", market: "<span class='pin-match'>87a</span>" }
+        ],
+        tip: "⚠️ <strong>انتبه بالضفيرة:</strong> كتف السرعات العالية بالـ BMW يسمى كتف مزدوج التوجيه، رجل 88 هي المسؤولة عن توجيه الكهرباء لسرعة المروحة العالية عند الحماوة الزائدة. عند ترهيم كتف عادي 5 أرجل، رجل 88 البلادية تربطها بمكان رجل 87a بالتجاري."
+    }
+};
+
+function calculateRelayMapping() {
+    const type = document.getElementById("relayTypeSelect").value;
+    const outputDiv = document.getElementById("relayCalculatorOutput");
+    
+    if(!type) { outputDiv.style.display = "none"; return; }
+    outputDiv.style.display = "block";
+    
+    const mapData = relayPinLayouts[type];
+    
+    const bmwGrid = document.getElementById("bmwPinLayout");
+    bmwGrid.innerHTML = "";
+    mapData.bmw.forEach(pin => {
+        let d = document.createElement("div");
+        if(pin === "") { d.className = "pin-slot pin-empty"; }
+        else { d.className = "pin-slot"; d.innerText = pin; }
+        bmwGrid.appendChild(d);
+    });
+
+    const marketGrid = document.getElementById("marketPinLayout");
+    marketGrid.innerHTML = "";
+    mapData.market.forEach(pin => {
+        let d = document.createElement("div");
+        if(pin === "") { d.className = "pin-slot pin-empty"; }
+        else { d.className = "pin-slot"; d.innerText = pin; }
+        marketGrid.appendChild(d);
+    });
+
+    const tbody = document.getElementById("relayMappingTableBody");
+    tbody.innerHTML = "";
+    mapData.table.forEach(row => {
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td style="text-align:right;">${row.desc}</td>
+            <td style="color:#fbbf24; font-weight:bold;">رجل ${row.bmw}</td>
+            <td><strong>${row.market}</strong></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("relayDiagTip").innerHTML = mapData.tip;
+}
+
+// ================= دالات الميزة 5 الجديدة: مترجم الـ OBC والعدادات =================
+function translateObcMessage() {
+    const key = document.getElementById("obcMsgSelect").value;
+    const card = document.getElementById("obcCardOutput");
+    
+    if(!key) { card.style.display = "none"; return; }
+    
+    const data = obcDatabase[key];
+    document.getElementById("obcTitle").innerText = data.title;
+    document.getElementById("obcLang").innerText = data.lang;
+    document.getElementById("obcDesc").innerHTML = data.desc;
+    document.getElementById("obcTarget").innerHTML = data.target;
+    
+    card.style.display = "block";
+}
+</script>
+</body>
+</html>
